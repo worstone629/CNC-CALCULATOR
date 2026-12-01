@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f0f4f8">
+<title>CNC Graphite – Nipple Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f0f4f8;--fg:#0f1923;--card:#fff;--pri:#0077b6;--mut:#64748b;--bd:#d1dce8;--sec:#e8edf2;--x:#0077b6;--xbg:#e8f4fd;--z:#e07b00;--zbg:#fef3e8;--ok:#3a8a00;--okbg:#f0f9e8;--red:#ef4444;--grn:#22c55e;--r:12px;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0}html{-webkit-text-size-adjust:100%}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--fg);min-height:100vh}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+.screen{display:none;padding:calc(20px + env(safe-area-inset-top)) 16px 0}.screen.on{display:block}
+header{text-align:center;margin-bottom:20px}h1{font-size:28px;color:var(--pri);letter-spacing:-.5px}header p{font-size:16px;font-weight:500;color:var(--mut);margin-top:2px}
+.card{background:var(--card);border-radius:var(--r);padding:20px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.card.x{border-left:4px solid var(--x)}.card.z{border-left:4px solid var(--z)}.card.b{border-left:4px solid var(--ok)}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.tag{padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;color:#fff;letter-spacing:1px}
+h2{font-size:18px;font-weight:600;flex:1}.desc{font-size:13px;color:var(--mut);margin-bottom:18px}
+.g{margin-bottom:14px}label{display:block;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;margin-bottom:6px}
+label small{text-transform:none;font-weight:400;color:var(--mut);letter-spacing:0}
+input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--fg)}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #00b4d8;outline-offset:2px}
+.btn{width:100%;border:0;border-radius:10px;padding:14px;font:inherit;font-size:16px;font-weight:600;color:#fff;background:var(--pri);cursor:pointer}
+.btn.z{background:var(--z)}.btn.b{background:var(--ok)}
+.clr{display:block;margin:10px auto 0;background:none;border:0;color:var(--mut);font:inherit;font-size:14px;font-weight:500;cursor:pointer;padding:6px 12px}
+.err{color:var(--red);font-size:13px;margin:0 0 10px;min-height:0}
+.seg{display:flex;background:var(--sec);border-radius:10px;padding:3px;margin-bottom:16px}.seg button{flex:1;border:0;background:none;padding:9px;border-radius:8px;font:inherit;font-weight:600;color:var(--mut);cursor:pointer}.seg button.on{background:var(--card);color:var(--pri);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.res{margin-top:18px;background:var(--okbg);border:1px solid var(--ok);border-radius:10px;padding:16px}.res h3{font-size:15px;color:#2a6600;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:3px 0}.row span:first-child{color:var(--mut)}.row span:last-child{font-family:var(--mono);font-weight:600}
+hr{border:0;border-top:1px solid var(--bd);margin:12px 0}
+.olabel{text-align:center;font-size:13px;font-weight:600;color:var(--mut)}.oval{text-align:center;font-size:36px;font-weight:700;color:var(--x);margin:2px 0 12px}.oval.z{color:var(--z)}.oval.b{color:var(--ok)}
+.act{border-radius:10px;padding:14px;font-size:14px;line-height:1.5;border:1px solid}.act b.t{display:block;font-size:13px;letter-spacing:.3px;margin-bottom:6px}.act .n{font-size:12px;color:var(--mut);margin-top:6px}
+.act.ok{background:var(--okbg);border-color:var(--ok)}.act.in{background:#fef2f2;border-color:var(--red)}.act.out{background:#eff6ff;border-color:#3b82f6}.act.zz{background:var(--zbg);border-color:var(--z)}.act.bb{background:#f5f3ff;border-color:#8b5cf6}
+.big{font-size:20px;font-weight:700;display:block;margin-top:8px}.pos{color:var(--grn)}.neg{color:var(--red)}
+details.ref{background:#0f1923;color:#e2e8f0;border-radius:var(--r);padding:16px 20px;margin-bottom:20px}details.ref summary{cursor:pointer;font-weight:700;font-size:13px;letter-spacing:.8px;list-style:none;display:flex;gap:10px}details.ref summary::after{content:"▼";margin-left:auto}details.ref[open] summary::after{content:"▲"}
+.rule{margin-top:14px;font-size:14px;line-height:1.5}.badge{display:inline-block;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700;color:#fff;letter-spacing:.8px;margin-bottom:6px}.rule em{display:block;font-style:normal;color:#94a3b8;font-size:12.5px;margin-top:4px}.ex{margin-top:8px;background:#1e293b;border-radius:8px;padding:10px;font-family:var(--mono);font-size:12px;white-space:pre-wrap}
+.saved{margin-bottom:16px;font-size:13px;border:1px dashed var(--bd);border-radius:10px;padding:10px 12px}.saved b{display:block;margin-bottom:4px}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 0 24px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;border:0;background:none;padding:10px 0 9px;font:inherit;font-size:11px;font-weight:600;color:var(--mut);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}nav button.on{color:var(--pri)}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Offset screen: dark theme */
+body.dark{--bg:#0A0A0C;--fg:#F0F0F8;--card:#13131A;--bd:#22222E;--mut:#5A5A72;--sec:#1C1C28;--pri:#FF7A1A}
+body.dark input{background:#1C1C28;border-color:#2E2E40;color:#F0F0F8}body.dark .btn{color:#fff}body.dark nav{border-color:#22222E}
+.eb{font-size:11px;font-weight:700;letter-spacing:1.5px;color:var(--mut)}.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px}.top h1{color:var(--fg);font-size:30px}
+.rst{background:#1C1C28;color:#F0F0F8;border:1px solid #2E2E40;border-radius:8px;padding:8px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.d .card{box-shadow:none;border:1px solid #22222E}.d .card.m{border-left-width:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mh{font-size:12px;font-weight:700;color:var(--mut);margin:0 0 8px}.d label{font-size:11px;color:var(--mut)}
+.pills{display:flex;gap:8px;margin-top:12px}.pill{flex:1;background:#1C1C28;border-radius:8px;padding:8px 12px;font-size:12px;color:var(--mut)}.pill b{display:block;font-family:var(--mono);font-size:15px;color:var(--fg)}
+.bdg{font-size:11px;font-weight:700;letter-spacing:1px}.note{font-size:12px;color:var(--mut)}.ratio{font-size:11px;font-weight:600;color:var(--mut);border:1px solid #2E2E40;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.fm{font-size:12px;color:var(--mut);margin:12px 0}.today{margin-top:16px}.today>h4{font-size:11px;letter-spacing:1.5px;color:var(--mut);margin-bottom:6px}
+.det{border-top:1px solid #22222E;margin-top:12px;padding-top:12px}.cr{display:flex;justify-content:space-between;align-items:baseline}.cr b{font-family:var(--mono);font-size:22px}
+.sb{background:#0f0f15;border-radius:10px;padding:12px;margin-top:10px}.st{font-size:11px;font-weight:700;letter-spacing:1px;display:flex;justify-content:space-between}.st button{background:none;border:0;color:var(--mut);font:inherit;font-size:12px;cursor:pointer}
+.ap{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;font-size:11px;font-weight:700;letter-spacing:1px;color:var(--mut)}.ap b{font-family:var(--mono);font-size:20px;letter-spacing:0}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.steps div span{display:block;font-size:10px;font-weight:600;color:var(--mut);margin-bottom:3px}.steps input{width:42px;height:38px;padding:0;text-align:center;font-size:13px;font-family:var(--mono);border-radius:6px}
+.cnt{font-size:12px;color:var(--mut);margin-top:6px;font-family:var(--mono)}.sr{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;background:#0f0f15;border-radius:10px;padding:12px}.sr b{font-family:var(--mono);font-size:22px}
+@media (prefers-reduced-motion:no-preference){.screen.on{animation:f .15s ease-out}@keyframes f{from{opacity:.4}}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- CALCULATOR -->
+<main class="screen on" id="calc">
+<header><h1>CNC Graphite</h1><p>Nipple Calculator</p></header>
+
+<details class="ref"><summary>📋 CHASER QUICK REFERENCE</summary>
+<div class="rule"><span class="badge" style="background:#ef4444">READING TOO HIGH</span><br>Taper gauge reading is <b>bigger</b> than required → move chaser <b>OUTSIDE</b> the box<em>Chaser cuts more material → nipple gets shorter → reading decreases ✓</em><div class="ex">Example: Required = 105.44 · Got = 105.60
+Reading is high → push chaser OUT → cuts more → reading drops to 105.44</div></div>
+<hr style="border-color:#334155">
+<div class="rule"><span class="badge" style="background:#22c55e">READING TOO LOW</span><br>Taper gauge reading is <b>smaller</b> than required → move chaser <b>INSIDE</b> the box<em>Chaser cuts less material → nipple stays longer → reading increases ✓</em><div class="ex">Example: Required = 105.44 · Got = 105.28
+Reading is low → pull chaser IN → cuts less → reading rises to 105.44</div></div>
+</details>
+
+<section class="card x">
+<div class="sh"><span class="tag" style="background:var(--x)">CHASER</span><h2>Taper Length Correction</h2></div>
+<p class="desc">Head and Tail are saved separately on this device.</p>
+<div class="seg" id="side"><button class="on" data-s="head">Head</button><button data-s="tail">Tail</button></div>
+<div class="saved" id="saved" hidden></div>
+<div class="g"><label>Target Length Min</label><input id="tMin" inputmode="decimal" placeholder="e.g. 105.40"></div>
+<div class="g"><label>Target Length Max</label><input id="tMax" inputmode="decimal" placeholder="e.g. 105.48"></div>
+<div class="g"><label>Middle Target <small>(optional – auto if empty)</small></label><input id="tMid" inputmode="decimal" placeholder="Auto: (Min + Max) ÷ 2"></div>
+<div class="g"><label>Actual Taper Reading (Gauge)</label><input id="tAct" inputmode="decimal" placeholder="e.g. 105.60"></div>
+<p class="err" id="tErr"></p>
+<button class="btn" id="tGo">Calculate Chaser Offset</button>
+<button class="clr" id="tClr">Clear</button>
+<div id="tRes"></div>
+</section>
+
+<section class="card z">
+<div class="sh"><span class="tag" style="background:var(--z)">X-AXIS</span><h2>Thread Size Correction</h2></div>
+<p class="desc">Wear offset from the thread gauge reading.</p>
+<div class="g"><label>Target Size Min</label><input id="hMin" inputmode="decimal"></div>
+<div class="g"><label>Target Size Max</label><input id="hMax" inputmode="decimal"></div>
+<div class="g"><label>Middle Target <small>(optional)</small></label><input id="hMid" inputmode="decimal" placeholder="Auto: (Min + Max) ÷ 2"></div>
+<div class="g"><label>Actual Size Reading (Gauge)</label><input id="hAct" inputmode="decimal"></div>
+<p class="err" id="hErr"></p>
+<button class="btn z" id="hGo">Calculate X-Axis Offset</button>
+<button class="clr" id="hClr">Clear</button>
+<div id="hRes"></div>
+</section>
+
+<section class="card b">
+<div class="sh"><span class="tag" style="background:var(--ok)">BOSS</span><h2>Boss Dia Rectification</h2></div>
+<p class="desc">Balance the head and tail boss diameters.</p>
+<div class="g"><label>Head Side Boss Dia</label><input id="bH" inputmode="decimal"></div>
+<div class="g"><label>Tail Side Boss Dia</label><input id="bT" inputmode="decimal"></div>
+<p class="err" id="bErr"></p>
+<button class="btn b" id="bGo">Calculate Boss Correction</button>
+<button class="clr" id="bClr">Clear</button>
+<div id="bRes"></div>
+</section>
+<footer>Developed by Shambhu Nath</footer>
+</main>
+
+<!-- CNC OFFSET -->
+<main class="screen d" id="offset">
+<div class="top"><div><div class="eb">SHAMBHU NATH MAJI</div><h1>CNC Offset</h1></div><button class="rst" id="oRst">Reset</button></div>
+<section class="card"><h2 style="margin-bottom:14px">Part Measurements</h2>
+<div class="two"><div><p class="mh">Previous Day</p><div class="g"><label>Diameter</label><input data-k="pd" inputmode="decimal"></div><div class="g"><label>Length</label><input data-k="pl" inputmode="decimal"></div></div>
+<div><p class="mh">Today</p><div class="g"><label>Diameter</label><input data-k="td" inputmode="decimal"></div><div class="g"><label>Length</label><input data-k="tl" inputmode="decimal"></div></div></div>
+<div class="pills"><div class="pill">Dia Diff<b id="dd">—</b></div><div class="pill">Len Diff<b id="ld">—</b></div></div></section>
+<div id="machines"></div>
+<footer>Developed by Shambhu Nath</footer>
+</main>
+
+<nav>
+<button class="on" data-t="calc"><svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Calculator</button>
+<button data-t="offset"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>CNC Offset</button>
+</nav>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const pf=v=>{const n=parseFloat(v);return isNaN(n)?null:n},r3=x=>Math.round(x*1000)/1000,f3=x=>x.toFixed(3),f4=x=>x.toFixed(4);
+const san=v=>{let o=v.replace(/[^0-9.\-]/g,'');const p=o.split('.');if(p.length>2)o=p[0]+'.'+p.slice(1).join('');if(o.indexOf('-')>0)o=o.replace(/-/g,'');return o};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const bind=el=>el.addEventListener('input',()=>{const s=san(el.value);if(s!==el.value)el.value=s});
+$$('input').forEach(bind);
+
+/* tabs */
+$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));$$('.screen').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
+document.body.classList.toggle('dark',b.dataset.t==='offset');document.querySelector('meta[name=theme-color]').content=b.dataset.t==='offset'?'#0A0A0C':'#f0f4f8';scrollTo(0,0)});
+
+/* ---- Taper (Head / Tail, saved) ---- */
+const TK='@cnc_calculator_inputs',tf=['tMin','tMax','tMid','tAct'],ik=['targetMin','targetMax','customMiddleTarget','actualReading'];
+const emp=()=>({inputs:{targetMin:'',targetMax:'',customMiddleTarget:'',actualReading:''},result:null});
+let side='head',T={head:emp(),tail:emp()};
+const sv=load(TK);if(sv&&sv.taperSides)['head','tail'].forEach(s=>{const e=sv.taperSides[s];if(e&&e.inputs&&ik.every(k=>typeof e.inputs[k]==='string'))T[s]={inputs:e.inputs,result:e.result&&Number.isFinite(e.result.offset)?e.result:null}});
+const saveT=()=>save(TK,{taperSides:T});
+const actTxt={perfect:'<div class="act ok"><b class="t">ON TARGET</b>Reading is at the middle target. No adjustment needed.</div>',
+inward:o=>`<div class="act in"><b class="t">PART TOO THIN — Move Chaser INWARD / FOR THICK TAPER</b>Pull chaser INTO the rectangle box by <b>-${(o/0.01).toFixed(0)} mm</b><div class="n">Cuts shallower → increases taper length</div></div>`,
+outward:o=>`<div class="act out"><b class="t">PART TOO FAT — Move Chaser OUTWARD / FOR THINING TAPER</b>Push chaser OUT from the rectangle box by <b>+${(o/0.01).toFixed(0)} mm</b><div class="n">Cuts deeper → decreases taper length</div></div>`};
+function showT(){const e=T[side];tf.forEach((id,i)=>$('#'+id).value=e.inputs[ik[i]]);$('#tErr').textContent='';const r=e.result;
+$('#tRes').innerHTML=r?`<div class="res"><h3>${side==='head'?'Head':'Tail'} Results</h3><div class="row"><span>Middle Target:</span><span>${f3(r.middleTarget)}</span></div><div class="row"><span>Deviation:</span><span>${f3(r.deviation)}</span></div><div class="row"><span>Offset Formula:</span><span>${f3(r.deviation)} ÷ 6.0 = ${f3(r.offset)} mm</span></div><hr><div class="olabel">X-Axis Chaser Offset</div><div class="oval">${f3(r.offset)} mm</div>${r.direction==='perfect'?actTxt.perfect:actTxt[r.direction](r.offset)}</div>`:'';
+const s=['head','tail'].filter(k=>T[k].result);const sd=$('#saved');sd.hidden=!s.length;sd.innerHTML='<b>Saved Taper Corrections</b>'+s.map(k=>{const r=T[k].result;return `${k==='head'?'Head':'Tail'}: ${f3(r.offset)} mm · ${r.direction==='perfect'?'on target':r.direction==='inward'?'chaser inward':'chaser outward'}`}).join('<br>')}
+tf.forEach((id,i)=>$('#'+id).addEventListener('input',e=>{T[side]={inputs:{...T[side].inputs,[ik[i]]:e.target.value},result:null};$('#tRes').innerHTML='';saveT();showT2()}));
+const showT2=()=>{const t=$('#tErr').textContent;showT();$('#tErr').textContent=t;tf.forEach((id,i)=>{if(document.activeElement.id!==id)$('#'+id).value=T[side].inputs[ik[i]]})};
+$$('#side button').forEach(b=>b.onclick=()=>{side=b.dataset.s;$$('#side button').forEach(x=>x.classList.toggle('on',x===b));showT()});
+$('#tGo').onclick=()=>{const i=T[side].inputs,mn=pf(i.targetMin),mx=pf(i.targetMax),a=pf(i.actualReading),c=pf(i.customMiddleTarget),er=$('#tErr');
+if(mn===null||mx===null||a===null){er.textContent='Please fill in Target Min, Target Max and Actual Reading.';return}
+if(mn>=mx){er.textContent='Target Min must be less than Target Max.';return}
+const mid=c!==null?r3(c):r3((mn+mx)/2),dev=r3(Math.abs(mid-a)),off=r3(dev/6);
+T[side].result={middleTarget:mid,deviation:dev,offset:off,direction:a<mid?'inward':a>mid?'outward':'perfect'};saveT();showT();navigator.vibrate&&navigator.vibrate(15)};
+$('#tClr').onclick=()=>{T[side]=emp();saveT();showT()};showT();
+
+/* ---- Thread ---- */
+$('#hGo').onclick=()=>{const mn=pf($('#hMin').value),mx=pf($('#hMax').value),a=pf($('#hAct').value),c=pf($('#hMid').value),er=$('#hErr'),out=$('#hRes');out.innerHTML='';
+if(mn===null||mx===null||a===null){er.textContent='Please fill in Target Min, Target Max and Actual Reading.';return}
+if(mn>=mx){er.textContent='Target Min must be less than Target Max.';return}er.textContent='';
+const mid=c!==null?r3(c):r3((mn+mx)/2),dev=r3(Math.abs(mid-a)),z=r3(dev*.17/2);
+const act=a<mn?`Actual reading is <b>below minimum</b>.<br>Move chaser <b>OUTSIDE</b> — value will increase.<span class="big pos">Press +X ${f3(z)} mm</span>`:a>mx?`Actual reading is <b>above maximum</b>.<br>Move chaser <b>TOWARD NIPPLE</b> — value will decrease.<span class="big neg">Press −X ${f3(z)} mm</span>`:`Apply X-Axis Wear Offset of <b>${f3(z)} mm</b><div class="n">Shifts tool along X-axis to widen thread groove without affecting taper depth</div>`;
+out.innerHTML=`<div class="res"><h3>Results</h3><div class="row"><span>Middle Target:</span><span>${f3(mid)}</span></div><div class="row"><span>Deviation:</span><span>${f3(dev)}</span></div><div class="row"><span>Z-Offset Formula:</span><span>(${f3(dev)} × 0.17) ÷ 2 = ${f3(z)} mm</span></div><hr><div class="olabel">X-Axis Wear Offset</div><div class="oval z">${f3(z)} mm</div><div class="act zz"><b class="t">ACTION REQUIRED</b>${act}</div></div>`;navigator.vibrate&&navigator.vibrate(15)};
+$('#hClr').onclick=()=>{['hMin','hMax','hMid','hAct'].forEach(i=>$('#'+i).value='');$('#hRes').innerHTML='';$('#hErr').textContent=''};
+
+/* ---- Boss ---- */
+$('#bGo').onclick=()=>{const h=pf($('#bH').value),t=pf($('#bT').value),er=$('#bErr'),out=$('#bRes');out.innerHTML='';
+if(h===null||t===null){er.textContent='Please enter both Head and Tail boss diameters.';return}
+if(h===t){er.textContent='Head and Tail diameters are equal — no correction needed.';return}er.textContent='';
+const d=r3(Math.abs(h-t)),hd=r3(d/2),x=r3(hd*.2),lo=h<t?'HEAD':'TAIL',hi=h>t?'HEAD':'TAIL';
+out.innerHTML=`<div class="res"><h3>Results</h3><div class="row"><span>Difference:</span><span>${f3(d)}</span></div><div class="row"><span>Half Difference:</span><span>${f3(hd)}</span></div><div class="row"><span>X Correction:</span><span>${f3(hd)} × 0.2 = ${f3(x)} mm</span></div><hr><div class="olabel">X-Axis Correction Value</div><div class="oval b">${f3(x)} mm</div><div class="act bb"><b class="t">ACTION REQUIRED</b><b>${lo} side</b> has smaller dia → give <b class="pos">+X ${f3(x)} mm</b><br><br><b>${hi} side</b> has larger dia → give <b class="neg">−X ${f3(x)} mm</b></div></div>`;navigator.vibrate&&navigator.vibrate(15)};
+$('#bClr').onclick=()=>{$('#bH').value=$('#bT').value='';$('#bRes').innerHTML='';$('#bErr').textContent=''};
+
+/* ---- CNC Offset (dark screen) ---- */
+const OK='@cnc_offset_inputs',N7=()=>Array(7).fill('');
+const blank=()=>({pd:'',pl:'',td:'',tl:'',m24:{a:'',b:'',calc:null,in:['',''],st:[N7(),N7()]},m26:{a:'',b:'',calc:null},m21:{a:'',b:'',calc:null}});
+let O=blank();const lo=load(OK);if(lo&&lo.m24&&lo.m26&&lo.m21)O={...blank(),...lo};
+const persist=()=>save(OK,O),dia=()=>pf(O.td)!==null&&pf(O.pd)!==null?pf(O.pd)-pf(O.td):null,len=()=>pf(O.tl)!==null&&pf(O.pl)!==null?pf(O.pl)-pf(O.tl):null;
+const M=[{k:'m24',n:'MACHINE 24',t:'Facing Tool',s:'block ;M62  &  ;M60',c:'#FF7A1A',ra:'Ratio 2:1',f:'New R1 = Prev R1 + LenDiff  ·  New R2 = Prev R2 + LenDiff ÷ 2',la:'Prev Day R1',lb:'Prev Day R2',need:'Fill Part Measurements (Lengths) first.',miss:'Enter Previous Day R1 and R2.'},
+{k:'m26',n:'MACHINE 26',t:'Turning Tool',s:'on second cut from 270 X 356',c:'#3A82F7',ra:'Ratio 1:1',f:'New R1 = Prev R1 + DiaDiff  ·  New R2 = Prev R2 + DiaDiff',la:'Prev Day R1',lb:'Prev Day R2',need:'Fill Part Measurements (Diameters) first.',miss:'Enter Previous Day R1 and R2.'},
+{k:'m21',n:'MACHINE 21',t:'Threading Tool',s:'execute the program first',c:'#8B5CF6',ra:'Ratio 1:1',f:'New Head A = Prev Head A + DiaDiff  ·  New Tail B = Prev Tail B + DiaDiff',la:'Prev Day Head A',lb:'Prev Day Tail B',need:'Fill Part Measurements (Diameters) first.',miss:'Enter Previous Day Head A and Tail B.'}];
+const sg=n=>(n>=0?'+':'')+f4(n);
+$('#machines').innerHTML=M.map(m=>`<section class="card m" style="border-left-color:${m.c}" id="${m.k}"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px"><div><div class="bdg" style="color:${m.c}">${m.n}</div><h2 style="margin-top:2px">${m.t}</h2><div class="note">${m.s}</div></div><span class="ratio">${m.ra}</span></div><p class="fm">${m.f}</p>
+<div class="two"><div class="g"><label>${m.la}</label><input data-m="${m.k}" data-f="a" inputmode="decimal"></div><div class="g"><label>${m.lb}</label><input data-m="${m.k}" data-f="b" inputmode="decimal"></div></div>
+<p class="err" data-e="${m.k}"></p><button class="btn" data-go="${m.k}" style="background:${m.c}">Calculate</button><div class="today" data-out="${m.k}"></div></section>`).join('');
+$$('#offset input').forEach(bind);
+$$('#offset input[data-k]').forEach(i=>{i.value=O[i.dataset.k];i.oninput=()=>{O[i.dataset.k]=i.value;persist();diffs()}});
+$$('#offset input[data-m]').forEach(i=>{i.value=O[i.dataset.m][i.dataset.f];i.oninput=()=>{O[i.dataset.m][i.dataset.f]=i.value;persist()}});
+function diffs(){$('#dd').textContent=dia()===null?'—':f3(r3(dia()));$('#ld').textContent=len()===null?'—':f3(r3(len()))}
+function detail(i,c){const d=O.m24;return `<div class="det" data-i="${i}"><div class="cr"><span class="note">R${i+1}</span><b style="color:${c}">${f4(d.calc[i])}</b></div>
+<div class="sb"><div class="st" style="color:${c}">IN HAND</div><input data-h="${i}" inputmode="decimal" placeholder="0.0000" style="margin-top:8px;font-family:var(--mono)" value="${d.in[i]}"><div class="ap"><span>APPLY NOW</span><b data-a1="${i}"></b></div></div>
+<div class="sb"><div class="st" style="color:${c}">RELEASE IN STEPS<button data-c="${i}">Clear</button></div><div class="steps">${d.st[i].map((v,j)=>`<div><span>${j+1}</span><input data-s="${i}" data-j="${j}" inputmode="decimal" placeholder="0" value="${v}"></div>`).join('')}</div><div class="ap"><span>APPLY NOW</span><b data-a2="${i}" style="color:${c}"></b></div><div class="cnt" data-ct="${i}"></div></div></div>`}
+function upd(i){const d=O.m24,h=pf(d.in[i]),sum=d.st[i].reduce((a,v)=>a+(pf(v)||0),0),an=h!==null?d.calc[i]-h:null;
+const a1=$(`[data-a1="${i}"]`);a1.textContent=an===null?'—':sg(an);a1.style.color=an!==null&&an<0?'#EF4444':'#22C55E';
+$(`[data-a2="${i}"]`).textContent=an===null?'—':sg(an+sum);const left=h!==null?h-sum:null;
+$(`[data-ct="${i}"]`).innerHTML=`released <span style="color:#22C55E">${f4(sum)}</span> · left <span style="color:${left!==null&&left<0?'#EF4444':'#F0F0F8'}">${left!==null?f4(left):'—'}</span>`}
+function wire24(){$$('[data-h]').forEach(e=>{bind(e);e.oninput=()=>{O.m24.in[e.dataset.h]=e.value;persist();upd(+e.dataset.h)}});
+$$('[data-s]').forEach(e=>{bind(e);e.oninput=()=>{const i=+e.dataset.s,j=+e.dataset.j,h=pf(O.m24.in[i]);let v=e.value;
+if(h!==null){const other=O.m24.st[i].reduce((a,x,k)=>k===j?a:a+(pf(x)||0),0);if(other+(pf(v)||0)>h){v=String(parseFloat(Math.max(0,h-other).toFixed(4)));e.value=v}}
+O.m24.st[i][j]=v;persist();upd(i)}});
+$$('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c;O.m24.st[i]=N7();persist();render('m24')})}
+function render(k){const m=M.find(x=>x.k===k),c=O[k].calc,box=$(`[data-out="${k}"]`);if(!c){box.innerHTML='';return}
+if(k==='m24'){box.innerHTML='<h4>TODAY</h4>'+detail(0,m.c)+detail(1,m.c);wire24();upd(0);upd(1)}
+else box.innerHTML=`<h4>TODAY</h4>${c.map((v,i)=>`<div class="sr"><span class="note">${i?(k==='m21'?'Tail B':'R2'):(k==='m21'?'Head A':'R1')}</span><b style="color:${m.c}">${f4(v)}</b></div>`).join('')}`}
+$$('[data-go]').forEach(b=>b.onclick=()=>{const k=b.dataset.go,m=M.find(x=>x.k===k),er=$(`[data-e="${k}"]`),df=k==='m24'?len():dia(),a=pf(O[k].a),bb=pf(O[k].b);navigator.vibrate&&navigator.vibrate(15);
+if(df===null){er.textContent=m.need;return}if(a===null||bb===null){er.textContent=m.miss;return}er.textContent='';
+O[k].calc=k==='m24'?[a+df,bb+df/2]:[a+df,bb+df];if(k==='m24'){O.m24.in=['',''];O.m24.st=[N7(),N7()]}persist();render(k)});
+$('#oRst').onclick=()=>{if(!confirm('Reset all CNC Offset values?'))return;O=blank();persist();$$('#offset input').forEach(i=>i.value='');$$('[data-e]').forEach(e=>e.textContent='');M.forEach(m=>render(m.k));diffs()};
+diffs();M.forEach(m=>render(m.k));
+</script>
+</body>
+</html>
